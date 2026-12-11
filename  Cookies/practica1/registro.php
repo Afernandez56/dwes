@@ -31,9 +31,9 @@ if(count($errores) === 0){
     Historial de hasta cinco accesos, del más reciente al más antiguo, incluido el actual.
     Usa el formato dd/mm/aaaa HH:mm:ss para todas las fechas. Expresa el tiempo transcurrido en días, horas, minutos y segundos.*/
 
+        $fechaActual = date("d/m/Y H:i:s");
 
-
-    $fechaPrimera = date("d/m/Y H:i:s");
+    $fechaPrimera = $fechaActual;
     $primeraVisita = "Bienvenido $usuario, tu primera visita ha sido: $fechaPrimera";
     $visitaAnterior = "";
     $contadorAccesos =   1;
@@ -43,12 +43,12 @@ if(count($errores) === 0){
     if(isset($_COOKIE[$usuario])){
         $primeraVisita = "Tu primera visita fue: ". $_COOKIE[$usuario."fechaPrimera"];
         $visitaAnterior = "Tu anterior visita fue: ".$_COOKIE[$usuario];
-        setcookie($usuario,date("d/m/Y H:i:s"));
+        setcookie($usuario,$fechaActual);
         $contadorAccesos = $_COOKIE[$usuario."contador"]+1;
         setcookie($usuario."contador",$contadorAccesos);
         try {
-            $dateTimeActual = new DateTime(date("d/m/Y H:i:s"));
-            $dateTimeAnterior = new DateTime($_COOKIE[$usuario]);
+            $dateTimeActual = DateTime::createFromFormat("d/m/Y H:i:s", $fechaActual);
+            $dateTimeAnterior = DateTime::createFromFormat("d/m/Y H:i:s", $_COOKIE[$usuario]);
             $tiempoEntreAmbas = $dateTimeActual->diff($dateTimeAnterior);
             $tiempoTranscurrido = "El tiempo transcurrido entre este acceso y el anterior es de ". $tiempoEntreAmbas->format("%d días, %h horas, %i minutos y %s segundos");
         } catch (Exception $e) {
@@ -56,7 +56,7 @@ if(count($errores) === 0){
         }
 
         $historialCompleto = explode("|",$_COOKIE[$usuario."historial"]);
-        array_unshift($historialCompleto, date("d/m/Y H:i:s"));
+        array_unshift($historialCompleto, $fechaActual);
         $historialFechas = array_slice($historialCompleto,0,5);
         setcookie($usuario."historial", implode("|",$historialFechas));
 
